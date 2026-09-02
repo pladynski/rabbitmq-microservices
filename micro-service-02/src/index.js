@@ -2,22 +2,12 @@
 const express = require('express');
 const app = express();
 const PORT = process.env.PORT || 4000
-const RabbitService = require('./rabbit-service')
-const rabbitService = new RabbitService('microService02')
+const MicroService01GraftClient = require('./ms01.graft-client')
+const other = new MicroService01GraftClient()
 
 app.get('/', async (req, res) =>  {
-   if (rabbitService.isConnected()) {
-      rabbitService.sendMessage('Greetings from the Micro Service #02', 'microService01')
-      res.send('we already send a message to the micro service number 01')
-   } else {
-      await rabbitService.connectServer()
-      if (rabbitService.isConnected()) {
-         rabbitService.sendMessage('Greetings from the Micro Service #02 another try', 'microService01')
-         res.send('we send a message to the micro service number 01 after a second reconnect to rabbitmq server')
-      }
-      else
-         res.send('rabbit is not connected, please try again in a few moments')
-   }
+   await other.receiveMessage('Greetings from the Micro Service #02')
+   res.send('we already send a message to the micro service number 01')
 })
 
 app.listen(PORT, () => console.log(`I just connected on port ${PORT}!`))
