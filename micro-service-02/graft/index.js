@@ -1,33 +1,10 @@
-"use strict";
-
-const RabbitMQService = require("../src/rabbit-service");
-
-let svc;
-function service() {
-  if (!svc) {
-    svc = new RabbitMQService("microService02", { skipConnect: true });
-    console.log("[micro-service-02 pid=" + process.pid + "] RabbitMQService ready (receive state in this process)");
-  }
-  return svc;
+// Graftcode contract of Micro Service #02's queue consumer (src/rabbit-service.js), hosted by Graftcode Gateway (gg)
+// in its own process. gg's RabbitMQ plugin consumes the original 'microService02' queue and calls receiveMessage().
+class MicroService02 {
+    static receiveMessage(msg) {
+        console.log(`In Micro Service #02 we receive the following message: ${msg}`);
+        return true;
+    }
 }
 
-class MicroService02Facade {
-  static hostPid() {
-    return process.pid;
-  }
-
-  static receiveMessage(msg) {
-    console.log("[micro-service-02 pid=" + process.pid + "] receiveMessage(" + msg + ")");
-    return service().handleIncoming(String(msg));
-  }
-
-  static lastReceived() {
-    return service().lastReceived || "";
-  }
-
-  static receivedCount() {
-    return service().receivedCount || 0;
-  }
-}
-
-module.exports = { MicroService02Facade };
+module.exports = { MicroService02 };

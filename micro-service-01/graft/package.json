@@ -1,5 +1,6 @@
 {
-  "name": "micro-service-01-graft",
-  "version": "1.0.1",
+  "name": "rabbitmq-micro-service-01",
+  "version": "1.0.0",
+  "description": "Micro Service #01's message receiver exposed with Graftcode",
   "main": "index.js"
 }

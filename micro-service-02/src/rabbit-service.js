@@ -1,25 +1,25 @@
-const amqpLib = () => require('amqplib/callback_api');
+const amqp = require('amqplib/callback_api');
+const { GraftConfig, MicroService01 } = require('@graft/npm-rabbitmq-micro-service-01');
+
+// Graftcode: Micro Service #01 graft calls travel over the same broker and its 'microService01' queue (RabbitMQ plugin)
+GraftConfig.setConfig(JSON.stringify({ configurations: { '@graft/npm-rabbitmq-micro-service-01': { plugin: {
+    name: 'RabbitmqPlugin', host: process.env.RABBIT_URL || 'localhost', port: 5672, queue: 'microService01',
+    user: 'guest', password: 'guest', vhost: '/' } } } }));
+
 
 class RabbitMQService {
-    constructor(internalQueue, options) {
+    constructor(internalQueue) {
         this.internalQueue = internalQueue || 'internalQueue'
         this.connected = false
-        this.connection = null
         this.channel = null
+        this.connection = null
         this.url = process.env.RABBIT_URL || 'localhost'
-        this.lastReceived = ''
-        this.receivedCount = 0
-        this.lastSent = ''
-        this.sentCount = 0
-        this.skipConnect = !!(options && options.skipConnect) || process.env.GRAFT_HOSTED === '1'
-        if (!this.skipConnect) {
-            this.connectServer()
-        }
+        this.connectServer()
     }
 
     async connectServer() {
         return new Promise(async (resolve, reject) => {
-            amqpLib().connect(`amqp://${this.url}`, async (error, connection) => {
+            amqp.connect(`amqp://${this.url}`, async (error, connection) => {
                 if (error) 
                     console.log(error)
                 else {
@@ -36,8 +36,8 @@ class RabbitMQService {
         return new Promise(async (resolve, reject) => {
             this.connection.createChannel(async (error, channel) => {
                 if (error) {
-                    this.connected = false
                     console.log(error)
+                    this.connected = false
                 }
                 this.channel = channel
                 await this.subscribeToQueue()
@@ -52,19 +52,7 @@ class RabbitMQService {
 
     sendMessage(msg, queue) {
         console.log(`Ìn Micro Service #02 we are about to send the following message: ${msg}`);
-        this.lastSent = String(msg)
-        this.sentCount = (this.sentCount || 0) + 1
-        if (this.channel) {
-            this.channel.sendToQueue(queue, Buffer.from(msg));
-        }
-    }
-
-    handleIncoming(text) {
-        const msg = String(text)
-        console.log(`In Micro Service #02 we receive the following message: ${msg}`);
-        this.lastReceived = msg
-        this.receivedCount = (this.receivedCount || 0) + 1
-        return msg
+        MicroService01.receiveMessage(msg).catch(console.error); // queue is 'microService01'
     }
 
     subscribeToQueue() {
@@ -72,14 +60,7 @@ class RabbitMQService {
             this.channel.assertQueue(this.internalQueue, {
                 durable: false
             });
-    
-            this.channel.consume(
-                this.internalQueue, 
-                (msg) => {
-                    this.handleIncoming(msg.content.toString());
-                }, 
-                { noAck: true }
-            );
+            // Graftcode: this queue's consumer runs in gg (npm run graft, RabbitMQ plugin)
             resolve()
         })
     }

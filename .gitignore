@@ -61,5 +61,8 @@ typings/
 # next.js build output
 .next
 
+# Graftcode runtime files and the RabbitMQ plugin binary
 .graftcode/
-.cursor/
+Binaries/
+_HypertubeNativeErrorLogger_*.txt
+libRabbitmqPlugin.so
