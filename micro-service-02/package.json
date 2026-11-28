@@ -4,12 +4,14 @@
   "description": "A simple micro service for sending and receiving messages from rabbitMQ",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "graft": "gg --runtime nodejs --modules ./graft --config ./graft-plugin.json --port ${GG_PORT:-8102} --httpPort ${GG_HTTP_PORT:-8112}"
   },
   "author": "Jose Montero",
   "license": "MIT",
   "dependencies": {
     "amqplib": "^0.5.5",
-    "express": "^4.17.1"
+    "express": "^4.17.1",
+    "hypertube-binaries": "^3.2.1"
   }
 }

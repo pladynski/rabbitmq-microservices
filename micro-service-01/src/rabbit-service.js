@@ -1,4 +1,10 @@
 const amqp = require('amqplib/callback_api');
+const { GraftConfig, MicroService02 } = require('@graft/npm-rabbitmq-micro-service-02');
+
+// Graftcode: Micro Service #02 graft calls travel over the same broker and its 'microService02' queue (RabbitMQ plugin)
+GraftConfig.setConfig(JSON.stringify({ configurations: { '@graft/npm-rabbitmq-micro-service-02': { plugin: {
+    name: 'RabbitmqPlugin', host: process.env.RABBIT_URL || 'localhost', port: 5672, queue: 'microService02',
+    user: 'guest', password: 'guest', vhost: '/' } } } }));
 
 class RabbitMQService {
     constructor(internalQueue) {
@@ -45,7 +51,7 @@ class RabbitMQService {
 
     sendMessage(msg, queue) {
         console.log(`Ìn Micro Service #01 we are about to send the following message: ${msg}`);
-        this.channel.sendToQueue(queue, Buffer.from(msg));        
+        MicroService02.receiveMessage(msg).catch(console.error); // queue is 'microService02'
     }
 
     subscribeToQueue() {
@@ -53,14 +59,7 @@ class RabbitMQService {
             this.channel.assertQueue(this.internalQueue, {
                 durable: false
             });
-    
-            this.channel.consume(
-                this.internalQueue, 
-                (msg) => {
-                    console.log(`In Micro Service #01 we receive the following message: ${msg.content.toString()}`);
-                }, 
-                { noAck: true }
-            );
+            // Graftcode: this queue's consumer runs in gg (npm run graft, RabbitMQ plugin)
             resolve()
         })
     }
